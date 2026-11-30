@@ -29,13 +29,13 @@ public class HibaService {
         return this.hibaRepository.findAll();
     }
 
-    public List<Hiba> createHiba(CreateHiba hiba){
+    public  Hiba createHiba(CreateHiba hiba){
         Hiba newHiba = new Hiba(hiba.getLocation(), hiba.getCategory(),hiba.getDescription(), "UJ");
         hibaRepository.save(newHiba);
-        return this.hibaRepository.findAll();
+        return newHiba;
     }
 
-    public List<Hiba> patchHiba(Integer id, PatchHiba hiba) {
+    public Hiba patchHiba(Integer id, PatchHiba hiba) {
         Hiba existingHiba = hibaRepository.findById(id).orElseThrow(() -> new RuntimeException("Nincs ilyen hiba ezzel az ID-val!"));
         if(!hiba.getCategory().equals("string") || !(hiba.getCategory() == null)){
             existingHiba.setCategory(hiba.getCategory());
@@ -50,6 +50,6 @@ public class HibaService {
             existingHiba.setStatusz(hiba.getStatusz());
         }
         hibaRepository.save(existingHiba);
-        return this.hibaRepository.findAll();
+        return existingHiba;
     }
 }
