@@ -35,20 +35,9 @@ public class HibaService {
         return newHiba;
     }
 
-    public Hiba patchHiba(Integer id, PatchHiba hiba) {
+    public Hiba patchHiba(Integer id, String allapot) {
         Hiba existingHiba = hibaRepository.findById(id).orElseThrow(() -> new RuntimeException("Nincs ilyen hiba ezzel az ID-val!"));
-        if(!hiba.getCategory().equals("string") || !(hiba.getCategory() == null)){
-            existingHiba.setCategory(hiba.getCategory());
-        }
-        if(!hiba.getDescription().equals("string") || !(hiba.getDescription() == null)) {
-            existingHiba.setDescription(hiba.getDescription());
-        }
-        if(!hiba.getLocation().equals("string") || !(hiba.getLocation() == null)){
-            existingHiba.setLocation(hiba.getLocation());
-        }
-        if(!hiba.getStatusz().equals("string") || !(hiba.getStatusz() == null)){
-            existingHiba.setStatusz(hiba.getStatusz());
-        }
+        existingHiba.setStatusz(allapot);
         hibaRepository.save(existingHiba);
         return existingHiba;
     }
