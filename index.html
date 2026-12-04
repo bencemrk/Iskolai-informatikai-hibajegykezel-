@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <script src="javascript.js" defer></script>
+    <title>Hibajegykezelő</title>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Hibajegykezelő</h1>
+
+        <form id="hiba-form" class="bekeresek">
+            <div id="helyId">
+                <label for="helyszin">Helyszín:</label>
+                <input type="text" id="helyszin" placeholder="pl. 207-es terem" required>
+            </div>
+
+            <div id="kategoriaId">
+                <label for="kategoria">Kategória:</label>
+                <input type="text" id="kategoria" list="kategoria-lista" placeholder="pl. SZOFTVER" required>
+                <datalist id="kategoria-lista">
+                    <option value="SZOFTVER">
+                    <option value="HARDVER">
+                    <option value="HÁLÓZAT">
+                    <option value="EGYÉB">
+                </datalist>
+            </div>
+
+            <div id="leirasId">
+                <label for="leiras">Leírás:</label>
+                <textarea id="leiras" rows="4" placeholder="Írd le röviden a hibát..." required></textarea>
+            </div>
+
+            <button type="submit" id="elkuld-bttn">Hibajegy beküldése</button>
+        </form>
+
+        <hr class="elvalaszto">
+
+        <div class="lista-fejlec">
+            <h2>Beküldött hibajegyek <span id="jegy-szamlalo">(0)</span></h2>
+            <div class="szurok">
+                <button type="button" class="szuro-btn aktiv" data-szuro="osszes">Összes</button>
+                <button type="button" class="szuro-btn" data-szuro="nyitott">Nyitott</button>
+                <button type="button" class="szuro-btn" data-szuro="megoldva">Megoldva</button>
+            </div>
+        </div>
+
+        <div id="hibajegy-lista" class="hibajegy-lista"></div>
+    </div>
+</body>
+
+</html>
