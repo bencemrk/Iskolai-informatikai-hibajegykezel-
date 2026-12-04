@@ -34,8 +34,8 @@ public class HibaController {
     }
 
     @PatchMapping("patchHiba")
-    public List<Hiba> patchHiba(@RequestParam(required = true) Integer id, @RequestBody PatchHiba patchHiba){
-        hibaService.patchHiba(id,patchHiba);
-        return hibaService.getAllHiba();
+    public Hiba patchHiba(@RequestParam(required = true) Integer id, @RequestParam(required = true) String allapot){
+        hibaService.patchHiba(id,allapot);
+        return hibaService.getHibaById(id);
     }
 }
