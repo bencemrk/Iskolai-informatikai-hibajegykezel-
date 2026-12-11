@@ -50,7 +50,7 @@ async function apiHivas(url, opciok, alapHibaSzoveg) {
         try {
             const adat = await response.json();
             if (adat && adat.message) uzenet = adat.message;
-        } catch (_) { /* nem JSON válasz */ }
+        } catch (_) {  }
         throw new Error(uzenet);
     }
 
@@ -148,7 +148,6 @@ async function ujHibajegyKuldese(event) {
         form.reset();
         megjelenitUzenet('A hibajegy sikeresen rögzítve.', 'siker');
     } catch (err) {
-        // Hibánál az űrlap tartalma megmarad
         megjelenitUzenet(err.message, 'hiba');
     } finally {
         kuldesGomb.disabled = false;
