@@ -123,10 +123,8 @@ A böngészős és Postmanes próbák (T1–T8) a tesztelési lapon vannak: list
 ```
 src/
 ├── main/java/io/bootify/my_app/
-│   ├── Controller/
-│   ├── DTO/
-│   ├── Model/
-│   ├── Repository/
-│   └── Service/
-└── test/java/io/bootify/my_app/Service/
-```
+    ├── Controller/
+    ├── DTO/
+    ├── Model/
+    ├── Repository/
+    └── Service/
