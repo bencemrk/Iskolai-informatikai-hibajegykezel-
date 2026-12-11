@@ -116,7 +116,9 @@ mvn test
 
 ### Kézi tesztek
 
-<img width="544" height="604" alt="image" src="https://github.com/user-attachments/assets/090a1fdc-76e9-41f0-a2a6-718cd8cd6b75" />
+
+<img width="548" height="607" alt="image" src="https://github.com/user-attachments/assets/9f7ecd76-49c3-4534-9a52-3381bf3f2d99" />
+
 
 
 ## Kód és csomagok
