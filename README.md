@@ -116,7 +116,8 @@ mvn test
 
 ### Kézi tesztek
 
-A böngészős és Postmanes próbák (T1–T8) a tesztelési lapon vannak: lista megnyitása, hibajegy felvétele, érvénytelen leírás, kétszeri állapotléptetés, tiltott váltás, nem létező azonosító, leállított szerver, egyszerre két lapon végzett módosítás.
+<img width="544" height="604" alt="image" src="https://github.com/user-attachments/assets/090a1fdc-76e9-41f0-a2a6-718cd8cd6b75" />
+
 
 ## Kód és csomagok
 
