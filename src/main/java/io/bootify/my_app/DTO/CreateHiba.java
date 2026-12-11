@@ -12,6 +12,7 @@ public class CreateHiba {
         this.description = description;
     }
 
+    public CreateHiba() {}
     public String getLocation() {
         return location;
     }
