@@ -1,6 +1,6 @@
-const API_URL = 'http://127.0.0.1:5500/index.html';
+const API_URL = 'http://localhost:8080';
 
-// DOM elemek az utolsó HTML alapján
+
 const form = document.getElementById('hiba-form');
 const helyszinInput = document.getElementById('helyszin');
 const kategoriaInput = document.getElementById('kategoria');
@@ -13,9 +13,9 @@ const szamlaloElem = document.getElementById('jegy-szamlalo');
 const szuroGombok = document.querySelectorAll('.szuro-btn');
 
 let hibajegyek = [];
-let aktualisSzuro = 'OSSZES';
+let aktualisSzuro = 'osszes';
 
-// --- Segédfüggvények ---
+
 
 function escapeHTML(szoveg) {
     const div = document.createElement('div');
@@ -36,37 +36,45 @@ function elrejtUzenet() {
     uzenetDoboz.textContent = '';
 }
 
-async function hibaSzovegKiolvasasa(response, alapertelmezett) {
+
+async function apiHivas(url, opciok, alapHibaSzoveg) {
+    let response;
     try {
-        const adat = await response.json();
-        if (adat && adat.message) {
-            return adat.message;
-        }
+        response = await fetch(url, opciok);
     } catch (_) {
-        // Nem JSON válasz esetén marad az alapértelmezett szöveg
+        throw new Error('A szerver nem érhető el. Ellenőrizd, hogy fut-e a backend!');
     }
-    return `${alapertelmezett} (HTTP ${response.status})`;
+
+    if (!response.ok) {
+        let uzenet = `${alapHibaSzoveg} (HTTP ${response.status})`;
+        try {
+            const adat = await response.json();
+            if (adat && adat.message) uzenet = adat.message;
+        } catch (_) { }
+        throw new Error(uzenet);
+    }
+
+    return response.json();
 }
 
-function kovetkezoAllapot(allapot) {
-    if (allapot === 'UJ') {
-        return { ertek: 'FOLYAMATBAN', felirat: 'Folyamatba állítás' };
-    }
-    if (allapot === 'FOLYAMATBAN') {
-        return { ertek: 'MEGOLDVA', felirat: 'Megoldva' };
-    }
-    // MEGOLDVA állapotnál nincs továbbléptető gomb
+function kovetkezoAllapot(statusz) {
+    if (statusz === 'UJ') return { ertek: 'FOLYAMATBAN', felirat: 'Folyamatba állítás' };
+    if (statusz === 'FOLYAMATBAN') return { ertek: 'MEGOLDVA', felirat: 'Megoldva' };
     return null;
 }
 
-// --- Lista kirajzolása ---
+function illeszkedikASzurore(jegy) {
+    switch (aktualisSzuro) {
+        case 'nyitott': return jegy.statusz !== 'MEGOLDVA';
+        case 'megoldva': return jegy.statusz === 'MEGOLDVA';
+        default: return true;
+    }
+}
+
+
 
 function renderLista() {
-    const szurtJegyek = hibajegyek.filter(jegy => {
-        if (aktualisSzuro === 'OSSZES') return true;
-        return jegy.allapot === aktualisSzuro;
-    });
-
+    const szurtJegyek = hibajegyek.filter(illeszkedikASzurore);
     szamlaloElem.textContent = `(${szurtJegyek.length})`;
 
     if (szurtJegyek.length === 0) {
@@ -75,145 +83,124 @@ function renderLista() {
     }
 
     listaElem.innerHTML = szurtJegyek.map(jegy => {
-        const kovetkezo = kovetkezoAllapot(jegy.allapot);
-        const allapotOsztaly = (jegy.allapot || '').toLowerCase();
+        const kovetkezo = kovetkezoAllapot(jegy.statusz);
+        const allapotOsztaly = (jegy.statusz || '').toLowerCase();
 
         return `
-            <div class="hibajegy-kartya allapot-${allapotOsztaly}">
+            <div class="hibajegy-kartya ${allapotOsztaly}">
                 <div class="kartya-fejlec">
                     <div class="kartya-cim">
                         <span class="jegy-id">#${escapeHTML(String(jegy.id))}</span>
-                        <span class="helyszin-cimke">${escapeHTML(jegy.helyszin)}</span>
-                        <span class="kategoria-jelveny">${escapeHTML(jegy.kategoria)}</span>
+                        <span class="helyszin-cimke">${escapeHTML(jegy.location)}</span>
+                        <span class="kategoria-jelveny">${escapeHTML(jegy.category)}</span>
                     </div>
-                    <span class="allapot-jelveny ${allapotOsztaly}">${escapeHTML(jegy.allapot)}</span>
+                    <span class="allapot-jelveny ${allapotOsztaly}">${escapeHTML(jegy.statusz)}</span>
                 </div>
 
-                <p class="kartya-leiras">${escapeHTML(jegy.leiras)}</p>
+                <p class="kartya-leiras">${escapeHTML(jegy.description)}</p>
 
-                ${kovetkezo ? `
-                    <div class="kartya-gombok">
-                        <button
-                            type="button"
-                            class="lepteto-btn"
-                            data-id="${jegy.id}"
-                            data-kovetkezo="${kovetkezo.ertek}">
+                <div class="kartya-gombok">
+                    ${kovetkezo ? `
+                        <button type="button" class="akcio-btn allapot-btn lepteto-btn"
+                                data-id="${jegy.id}" data-kovetkezo="${kovetkezo.ertek}">
                             ${kovetkezo.felirat}
-                        </button>
-                    </div>
-                ` : ''}
+                        </button>` : ''}
+                    <button type="button" class="akcio-btn torles-btn" data-id="${jegy.id}">Törlés</button>
+                </div>
             </div>
         `;
     }).join('');
 }
 
-// --- 1. GET /api/hibajegyek (Betöltés induláskor) ---
+
 
 async function hibajegyekLekerese() {
     try {
-        const response = await fetch(API_URL, {
-            method: 'GET'
-        });
-
-        if (!response.ok) {
-            const hiba = await hibaSzovegKiolvasasa(response, 'Nem sikerült lekérni a hibajegyeket.');
-            megjelenitUzenet(hiba, 'hiba');
-            return;
-        }
-
-        hibajegyek = await response.json();
+        hibajegyek = await apiHivas(`${API_URL}/allHiba`, { method: 'GET' },
+            'Nem sikerült lekérni a hibajegyeket.');
         elrejtUzenet();
         renderLista();
-    } catch (_) {
-        megjelenitUzenet('A szerver nem érhető el. Ellenőrizd, hogy fut-e a backend!', 'hiba');
+    } catch (err) {
+        megjelenitUzenet(err.message, 'hiba');
     }
 }
 
-// --- 2. POST /api/hibajegyek (Új hibajegy létrehozása) ---
+
 
 async function ujHibajegyKuldese(event) {
     event.preventDefault();
 
     const keresTorzs = {
-        helyszin: helyszinInput.value,
-        kategoria: kategoriaInput.value,
-        leiras: leirasInput.value
+        location: helyszinInput.value.trim(),
+        category: kategoriaInput.value.trim(),
+        description: leirasInput.value.trim()
     };
 
     kuldesGomb.disabled = true;
-
     try {
-        const response = await fetch(API_URL, {
+        hibajegyek = await apiHivas(`${API_URL}/postHiba`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(keresTorzs)
-        });
+        }, 'A hibajegy mentése sikertelen.');
 
-        if (!response.ok) {
-            // Hiba esetén az űrlap tartalma és a lista változatlan marad
-            const hiba = await hibaSzovegKiolvasasa(response, 'A hibajegy mentése sikertelen.');
-            megjelenitUzenet(hiba, 'hiba');
-            return;
-        }
-
-        const ujJegy = await response.json();
-        hibajegyek.push(ujJegy);
         renderLista();
-
         form.reset();
-        megjelenitUzenet(`A #${ujJegy.id} hibajegy sikeresen rögzítve.`, 'siker');
-    } catch (_) {
-        // Leállt szerver esetén is megmaradnak a beírt adatok
-        megjelenitUzenet('A szerver nem érhető el, a hibajegy nem lett elmentve.', 'hiba');
+        megjelenitUzenet('A hibajegy sikeresen rögzítve.', 'siker');
+    } catch (err) {
+        megjelenitUzenet(err.message, 'hiba');
     } finally {
         kuldesGomb.disabled = false;
     }
 }
 
-// --- 3. PATCH /api/hibajegyek/{id}/allapot (Állapot léptetése) ---
-
 async function allapotLeptetese(id, celAllapot, gomb) {
     gomb.disabled = true;
-
     try {
-        const response = await fetch(`${API_URL}/${id}/allapot`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ allapot: celAllapot })
-        });
+        const url = `${API_URL}/patchHiba?id=${encodeURIComponent(id)}&allapot=${encodeURIComponent(celAllapot)}`;
+        const modositott = await apiHivas(url, { method: 'PATCH' }, 'Az állapotváltás sikertelen.');
 
-        if (!response.ok) {
-            const hiba = await hibaSzovegKiolvasasa(response, 'Az állapotváltás sikertelen.');
-            megjelenitUzenet(hiba, 'hiba');
-            gomb.disabled = false;
-            return;
-        }
-
-        const modositottJegy = await response.json();
-        hibajegyek = hibajegyek.map(jegy => (jegy.id === id ? modositottJegy : jegy));
+        hibajegyek = hibajegyek.map(jegy => (jegy.id === id ? modositott : jegy));
         elrejtUzenet();
         renderLista();
-    } catch (_) {
-        megjelenitUzenet('A szerver nem érhető el, az állapot nem módosult.', 'hiba');
+    } catch (err) {
+        megjelenitUzenet(err.message, 'hiba');
         gomb.disabled = false;
     }
 }
 
-// --- Eseménykezelők ---
+
+
+async function hibajegyTorlese(id, gomb) {
+    if (!confirm(`Biztosan törlöd a #${id} hibajegyet?`)) return;
+
+    gomb.disabled = true;
+    try {
+        hibajegyek = await apiHivas(`${API_URL}/deleteHiba?id=${encodeURIComponent(id)}`,
+            { method: 'DELETE' }, 'A törlés sikertelen.');
+        elrejtUzenet();
+        renderLista();
+    } catch (err) {
+        megjelenitUzenet(err.message, 'hiba');
+        gomb.disabled = false;
+    }
+}
+
+
 
 form.addEventListener('submit', ujHibajegyKuldese);
 
 listaElem.addEventListener('click', (event) => {
-    const gomb = event.target.closest('.lepteto-btn');
-    if (!gomb) return;
+    const leptetoGomb = event.target.closest('.lepteto-btn');
+    if (leptetoGomb) {
+        allapotLeptetese(Number(leptetoGomb.dataset.id), leptetoGomb.dataset.kovetkezo, leptetoGomb);
+        return;
+    }
 
-    const id = Number(gomb.dataset.id);
-    const celAllapot = gomb.dataset.kovetkezo;
-    allapotLeptetese(id, celAllapot, gomb);
+    const torlesGomb = event.target.closest('.torles-btn');
+    if (torlesGomb) {
+        hibajegyTorlese(Number(torlesGomb.dataset.id), torlesGomb);
+    }
 });
 
 szuroGombok.forEach(gomb => {
@@ -225,5 +212,5 @@ szuroGombok.forEach(gomb => {
     });
 });
 
-// Induláskor az adatok betöltése a backendről
+
 hibajegyekLekerese();

@@ -41,7 +41,7 @@ body {
     width: 100%;
 }
 
-.bekeresek > div {
+.bekeresek>div {
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
@@ -54,7 +54,8 @@ label {
     color: #dddddd;
 }
 
-input, textarea {
+input,
+textarea {
     width: 100%;
     padding: 0.75rem;
     border: 1px solid #555;
@@ -65,7 +66,8 @@ input, textarea {
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-input:focus, textarea:focus {
+input:focus,
+textarea:focus {
     outline: none;
     border-color: #d61a1a;
     box-shadow: 0 0 0 3px rgba(177, 19, 19, 0.3);
@@ -263,4 +265,31 @@ textarea {
 .torles-btn {
     background-color: #961414;
     color: #ffffff;
+}
+
+.uzenet-doboz {
+    padding: 0.7rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.uzenet-doboz.hiba {
+    background: rgba(214, 26, 26, 0.2);
+    border: 1px solid #d61a1a;
+}
+
+.uzenet-doboz.siker {
+    background: rgba(46, 204, 113, 0.15);
+    border: 1px solid #2ecc71;
+}
+
+.hibajegy-kartya.folyamatban {
+    border-left-color: #f1c40f;
+}
+
+.allapot-jelveny {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #ccc;
 }
